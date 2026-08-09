@@ -131,6 +131,8 @@ a{-webkit-tap-highlight-color:transparent;}
 .frame-label{display:block;font-size:14px;font-weight:700;color:var(--ink2);}
 .frame-label-en{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:2px;}
 .frame-date{font-family:'TanMemories',serif;font-style:italic;font-size:clamp(28px,8vw,32px);color:var(--g800);margin:8px 0 0;}
+.frame-note{font-size:15px;line-height:1.55;color:var(--ink2);margin:10px auto 0;max-width:32ch;}
+.frame-note-en{font-size:13px;line-height:1.5;color:var(--mut);margin:6px auto 0;max-width:34ch;}
 
 /* ── Botões ── */
 .actions{display:flex;flex-direction:column;gap:12px;margin-bottom:14px;}

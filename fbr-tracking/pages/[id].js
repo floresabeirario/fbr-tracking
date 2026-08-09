@@ -176,7 +176,18 @@ export default function Tracking({ encomenda }) {
             <section className="frame">
               {showPt && <span className="frame-label">Entrega estimada da sua encomenda</span>}
               {showEn && <span className={isEn ? 'frame-label' : 'frame-label-en'}>Estimated delivery of your order</span>}
-              <p className="frame-date">{encomenda.data_entrega || bi('Em breve', 'Coming soon')}</p>
+              {encomenda.data_entrega ? (
+                <p className="frame-date">{encomenda.data_entrega}</p>
+              ) : (
+                <>
+                  {showPt && (
+                    <p className="frame-note">Cerca de 6 meses após recebermos as suas flores. Vamos atualizando esta previsão à medida que a sua encomenda avança.</p>
+                  )}
+                  {showEn && (
+                    <p className={isEn ? 'frame-note' : 'frame-note-en'}>About 6 months after we receive your flowers. We&apos;ll keep updating this estimate as your order progresses.</p>
+                  )}
+                </>
+              )}
             </section>
           )}
 
