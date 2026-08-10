@@ -13,11 +13,14 @@
 // estar aplicada no Supabase. Enquanto a RPC não existir, a chamada
 // falha (o site mostra o seu erro normal em vez de dados errados).
 //
-// Contrato de saída de getEncomendaById(id) (inalterado):
+// Contrato de saída de getEncomendaById(id):
 //   { id, nome_encomenda, idioma, cancelada,
-//     fase, fase_en, fase_numero,
+//     fase, fase_en, fase_numero, tipo_servico,
 //     mensagem, mensagem_en,
 //     ultima_atualizacao, data_entrega }
+// (tipo_servico: 'preservacao' | 'emoldurar_secas' — o [id].js usa-o
+//  para escolher que passos mostrar na timeline; ex.: flores já secas
+//  não mostram "Flores na prensa".)
 // ============================================================
 
 const { createClient } = require('@supabase/supabase-js');
@@ -88,6 +91,7 @@ async function getEncomendaById(id) {
     nome_encomenda: data.display_name,
     idioma: lang,
     cancelada: data.is_cancelled === true,
+    tipo_servico: data.service_type || 'preservacao',
     fase: showPt ? data.label_pt : null,
     fase_en: showEn ? data.label_en : null,
     fase_numero,

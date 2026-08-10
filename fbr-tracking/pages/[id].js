@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import { useState } from 'react';
 import { getEncomendaById } from '../utils/supabase';
-import { TIMELINE_STEPS } from '../utils/timeline';
+import { stepsForService } from '../utils/timeline';
 import { Hero, Footer, WhatsappIcon } from '../components/chrome';
 
 const REVIEW_URL = 'https://maps.app.goo.gl/qGGdyE8mo2kdNBmm7';
@@ -88,9 +88,16 @@ export default function Tracking({ encomenda }) {
       ? `Acompanhe a sua preservação de flores · Track your flower preservation · ${encomenda.nome_encomenda}.`
       : `Acompanhe o progresso da sua preservação de flores · ${encomenda.nome_encomenda}.`;
 
-  const passoAtual = encomenda.fase_numero || null;
-  const totalPassos = TIMELINE_STEPS.length;
-  const concluido = passoAtual === totalPassos;
+  // Passos a mostrar para este tipo de serviço (ex.: flores já secas
+  // não passam pela prensa → a fase 3 não aparece). A numeração visível
+  // é a posição na lista, por isso renumera-se sozinha, sem buracos.
+  const steps = stepsForService(encomenda.tipo_servico);
+  const totalPassos = steps.length;
+  const phaseAtual = encomenda.fase_numero || null;
+  const lastPhase = steps.length ? steps[steps.length - 1].phase : 12;
+  const concluido = phaseAtual === lastPhase;
+  // "Etapa X de Y": X = quantos passos visíveis já foram alcançados.
+  const passoAtual = phaseAtual ? steps.filter((s) => s.phase <= phaseAtual).length : null;
 
   const tagline = isEn
     ? 'Flower preservation specialists'
@@ -147,14 +154,17 @@ export default function Tracking({ encomenda }) {
                 <div className={`tl-wrap${timelineOpen ? ' open' : ''}`}>
                   <div className="tl-inner">
                     <div className="tl">
-                      {TIMELINE_STEPS.map((passo, i) => {
+                      {steps.map((passo, i) => {
                         const numero = i + 1;
-                        // Encomenda concluída (fase 12): o último passo também fica ✓,
-                        // sem "Em curso" pendurado no fim da viagem.
-                        const isDone = numero < passoAtual || (concluido && numero === passoAtual);
-                        const isActive = numero === passoAtual && !concluido;
+                        // Comparação pela FASE (passo.phase), não pela posição:
+                        // serviços que saltam passos (ex.: secas sem prensa) têm
+                        // números de fase não contíguos, mas o dot mostra a posição.
+                        // Encomenda concluída (última fase): o último passo também
+                        // fica ✓, sem "Em curso" pendurado no fim da viagem.
+                        const isDone = passo.phase < phaseAtual || (concluido && passo.phase === phaseAtual);
+                        const isActive = passo.phase === phaseAtual && !concluido;
                         return (
-                          <div key={i} className={`step${isDone ? ' done' : ''}`}>
+                          <div key={passo.phase} className={`step${isDone ? ' done' : ''}`}>
                             <div className={`dot${isDone ? ' done' : ''}${isActive ? ' active' : ''}`}>{isDone ? '✓' : numero}</div>
                             <div className="step-text">
                               <div className={`step-label${isDone ? ' done' : ''}${isActive ? ' active' : ''}`}>{isEn ? passo.en : passo.pt}</div>
